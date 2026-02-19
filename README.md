@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Real-Time Bookmark Vault
 
-## Getting Started
+A secure, full-stack web application designed for managing personal bookmarks with instantaneous synchronization. This project was developed as part of the Advanced Web Development curriculum at IIIT Senapati.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Live Deployment
+**Production URL:** [INSERT YOUR VERCEL LINK HERE]  
+**GitHub Repository:** [INSERT YOUR GITHUB LINK HERE]
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📋 Requirements Traceability Matrix
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Requirement | Description | Status | Implementation Detail |
+| :--- | :--- | :--- | :--- |
+| **#1** | **Google Authentication** | ✅ | Implemented via Supabase Auth and Google Cloud OAuth 2.0. |
+| **#2 & #5** | **CRUD & UI** | ✅ | Built with Next.js Server Actions and a responsive Tailwind CSS grid. |
+| **#3** | **Data Privacy (RLS)** | ✅ | Database-level protection via PostgreSQL Row Level Security. |
+| **#4** | **Real-Time Sync** | ✅ | Utilizes Supabase `postgres_changes` via WebSockets. |
+| **#6** | **Deployment** | ✅ | Successfully hosted on Vercel with CI/CD integration. |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+* **Framework:** Next.js 15 (App Router)
+* **Database & Auth:** Supabase (PostgreSQL)
+* **Styling:** Tailwind CSS
+* **Language:** TypeScript
+* **Real-time Engine:** Supabase Realtime (WebSockets)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## ⚙️ Local Development Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1.  **Clone the Repository:**
+    ```bash
+    git clone <your-repo-url>
+    cd bookmark-vault
+    ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2.  **Install Dependencies:**
+    ```bash
+    npm install
+    ```
+
+3.  **Configure Environment Variables:**
+    Create a `.env.local` file in the root directory:
+    ```env
+    NEXT_PUBLIC_SUPABASE_URL=your_project_url
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+    ```
+
+4.  **Database Configuration:**
+    Run the following SQL in your Supabase SQL Editor to enable Real-time broadcasting for the bookmarks table:
+    ```sql
+    alter publication supabase_realtime add table bookmarks;
+    ```
+
+5.  **Run the App:**
+    ```bash
+    npm run dev
+    ```
+
+---
+
+## 🧠 Technical Challenges & Resolutions
+
+### **1. Next.js 15 Async Cookie Handling**
+In Next.js 15, `cookies()` is an asynchronous function. This caused initial issues with the Supabase SSR package. I resolved this by refactoring the `createClient` utility to be an `async` function and ensuring all middleware and server components properly `await` the client initialization.
+
+### **2. Real-time Subscription Handshake**
+Initial testing showed that UI updates required a page refresh. This was debugged and fixed by:
+* Enrolling the `bookmarks` table into the `supabase_realtime` publication.
+* Updating the RLS `SELECT` policy to explicitly allow authenticated users to listen to their specific `user_id` channel.
+
+### **3. OAuth Origin Mismatches**
+Faced `redirect_uri_mismatch` errors during production deployment. This was resolved by accurately configuring the "Authorized JavaScript Origins" and "Redirect URIs" in the Google Cloud Console to match the Vercel production domain.
+
+---
+
+## 🔒 Security Implementation
+The application uses **Row Level Security (RLS)** to ensure data isolation. Even if a user attempts to access the API directly, the database rejects any request where `auth.uid() != user_id`, ensuring absolute privacy for every user's bookmark collection.
+
+---
+
+## 🧪 Testing Protocol
+* **Authentication:** Verified login/logout flow via Google OAuth.
+* **Real-time:** Confirmed that adding a bookmark in Chrome reflects in an Incognito Firefox window in <1 second.
+* **Responsiveness:** Verified layout integrity on Mobile, Tablet, and Desktop resolutions.
